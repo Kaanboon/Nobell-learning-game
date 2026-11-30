@@ -148,10 +148,95 @@
     notes.forEach((n, i) => playTone(n, i * 0.11, 0.3, "triangle", 0.2));
   }
 
-  // Speech Synthesis (Thai & English voice)
+  // Speech Engine (Auto-fallback to HTML5 <audio> TTS for Google TV / BrowseHere WebView!)
+  let activeTtsAudio = null;
+  let cachedVoices = [];
+
+  if ("speechSynthesis" in window) {
+    const refreshVoices = () => {
+      try {
+        cachedVoices = window.speechSynthesis.getVoices() || [];
+      } catch {
+        cachedVoices = [];
+      }
+    };
+    refreshVoices();
+    if (typeof window.speechSynthesis.onvoiceschanged !== "undefined") {
+      window.speechSynthesis.onvoiceschanged = refreshVoices;
+    }
+  }
+
+  function shouldUseAudioTts(lang) {
+    const ua = navigator.userAgent || "";
+    const isTvOrWebView = /Android.*(wv|TV|BRAVIA|AFT|BrowseHere|MiTV|SmartTV)/i.test(ua);
+    if (isTvOrWebView) return true;
+    if (!("speechSynthesis" in window)) return true;
+    const voices = cachedVoices.length ? cachedVoices : window.speechSynthesis.getVoices();
+    if (!voices || voices.length === 0) return true;
+    const langPrefix = lang.toLowerCase().slice(0, 2);
+    const hasLangVoice = voices.some((v) => (v.lang || "").toLowerCase().startsWith(langPrefix));
+    return !hasLangVoice;
+  }
+
+  function stopAllSpeech() {
+    if ("speechSynthesis" in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        // ignore
+      }
+    }
+    if (activeTtsAudio) {
+      try {
+        activeTtsAudio.pause();
+        activeTtsAudio.onended = null;
+        activeTtsAudio.onerror = null;
+      } catch {
+        // ignore
+      }
+      activeTtsAudio = null;
+    }
+  }
+
+  function playAudioTts(text, lang = "th-TH", onFinish = null) {
+    const tl = lang.toLowerCase().startsWith("en") ? "en" : "th";
+    const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&q=${encodeURIComponent(text)}`;
+    const audio = new Audio();
+    audio.referrerPolicy = "no-referrer";
+    audio.src = url;
+    activeTtsAudio = audio;
+
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      if (onFinish) onFinish();
+    };
+
+    const fallbackTimer = setTimeout(finish, Math.max(2500, text.length * 165));
+    audio.onended = () => {
+      clearTimeout(fallbackTimer);
+      finish();
+    };
+    audio.onerror = () => {
+      clearTimeout(fallbackTimer);
+      finish();
+    };
+    audio.play().catch(() => {
+      clearTimeout(fallbackTimer);
+      finish();
+    });
+  }
+
   function speak(text, lang = "th-TH", rate = 0.9) {
-    if (!state.soundEnabled || !("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
+    if (!state.soundEnabled || !text) return;
+    stopAllSpeech();
+
+    if (shouldUseAudioTts(lang)) {
+      playAudioTts(text, lang);
+      return;
+    }
+
     const utter = new SpeechSynthesisUtterance(text);
     utter.lang = lang;
     utter.rate = rate;
@@ -169,12 +254,18 @@
         setTimeout(resolve, extraPauseMs);
       };
 
-      if (!state.soundEnabled || !("speechSynthesis" in window)) {
+      if (!state.soundEnabled || !text) {
         setTimeout(done, 1100);
         return;
       }
 
-      window.speechSynthesis.cancel();
+      stopAllSpeech();
+
+      if (shouldUseAudioTts(lang)) {
+        playAudioTts(text, lang, done);
+        return;
+      }
+
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = lang;
       utter.rate = rate;
@@ -197,8 +288,16 @@
   }
 
   function speakSequence(items) {
-    if (!state.soundEnabled || !("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
+    if (!state.soundEnabled || !items || items.length === 0) return;
+    stopAllSpeech();
+
+    const firstLang = items[0].lang || "th-TH";
+    if (shouldUseAudioTts(firstLang)) {
+      const combined = items.map((i) => i.text).join(" ");
+      playAudioTts(combined, firstLang);
+      return;
+    }
+
     items.forEach(({ text, lang = "th-TH", rate = 0.9 }) => {
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = lang;
@@ -1115,7 +1214,7 @@
   });
 
   elBtnHome.addEventListener("click", () => {
-    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    stopAllSpeech();
     showScreen("home");
   });
 
@@ -1124,8 +1223,8 @@
   elBtnSound.addEventListener("click", () => {
     state.soundEnabled = !state.soundEnabled;
     elSoundIcon.textContent = state.soundEnabled ? "🔊" : "🔇";
-    if (!state.soundEnabled && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
+    if (!state.soundEnabled) {
+      stopAllSpeech();
     }
   });
 
