@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>บ้านหรรษาโนเบลล์ — เกมฝึกคณิต ไทย อังกฤษ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="sky-decor" aria-hidden="true">
+    <span class="cloud cloud-1">💜</span>
+    <span class="cloud cloud-2">🎀</span>
+    <span class="cloud cloud-3">🌙</span>
+    <span class="cloud cloud-4">✨</span>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <button type="button" id="btn-home" class="pill-btn home-btn" hidden aria-label="กลับหน้าหลัก">
+        <span aria-hidden="true">🏰</span>
+        <span>หน้าหลัก</span>
+      </button>
+
+      <div class="brand-title" id="brand-title">
+        <span class="brand-icon" aria-hidden="true">🎀</span>
+        <span>บ้านหรรษาโนเบลล์</span>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" id="btn-stickers" class="pill-btn sticker-btn" aria-label="เปิดสมุดสติกเกอร์">
+          <span aria-hidden="true">⭐</span>
+          <span id="star-count">0</span>
+          <span class="hide-sm">สมุดสติกเกอร์</span>
+        </button>
+
+        <button type="button" id="btn-sound" class="pill-btn sound-btn" aria-label="เปิดหรือปิดเสียง">
+          <span id="sound-icon" aria-hidden="true">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-stage">
+      <!-- Screen 1: Home / Subject Selection -->
+      <section id="screen-home" class="screen active" aria-labelledby="home-heading">
+        <div class="hero-banner">
+          <div class="mascot-bubble">
+            <div class="mascot-avatar" id="home-mascot" aria-hidden="true">
+              <svg class="kawaii-mascot" viewBox="0 0 120 120" width="92" height="92" role="img" aria-hidden="true">
+                <!-- Left & Right Jester Bunny Ears -->
+                <path d="M36 52 C20 26, 12 16, 22 12 C34 8, 46 28, 52 44 Z" fill="#2d223c" stroke="#1b1426" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M84 52 C100 26, 108 16, 98 12 C86 8, 74 28, 68 44 Z" fill="#2d223c" stroke="#1b1426" stroke-width="3" stroke-linejoin="round"/>
+                <!-- Cute Pink Pom-Poms on Ear Tips -->
+                <circle cx="19" cy="14" r="7.5" fill="#ff74c6" stroke="#1b1426" stroke-width="2.5"/>
+                <circle cx="101" cy="14" r="7.5" fill="#ff74c6" stroke="#1b1426" stroke-width="2.5"/>
+                <!-- Hood Base -->
+                <ellipse cx="60" cy="68" rx="38" ry="34" fill="#2d223c" stroke="#1b1426" stroke-width="3"/>
+                <!-- Cute Pink Forehead Heart Emblem -->
+                <path d="M60 49 C60 49, 51 43, 51 38 C51 35, 54 33, 57 35 C58.5 36, 59.5 37.5, 60 38.5 C60.5 37.5, 61.5 36, 63 35 C66 33, 69 35, 69 38 C69 43, 60 49, 60 49 Z" fill="#ff74c6" stroke="#1b1426" stroke-width="1.8"/>
+                <!-- White Face -->
+                <ellipse cx="60" cy="74" rx="28" ry="22" fill="#ffffff" stroke="#1b1426" stroke-width="2.5"/>
+                <!-- Rosy Cheeks -->
+                <ellipse cx="42" cy="79" rx="5.5" ry="3.2" fill="#ffb8e1"/>
+                <ellipse cx="78" cy="79" rx="5.5" ry="3.2" fill="#ffb8e1"/>
+                <!-- Sparkly Eyes -->
+                <ellipse cx="47" cy="72" rx="4.2" ry="5.2" fill="#1b1426"/>
+                <circle cx="48.5" cy="70" r="1.6" fill="#ffffff"/>
+                <ellipse cx="73" cy="72" rx="4.2" ry="5.2" fill="#1b1426"/>
+                <circle cx="74.5" cy="70" r="1.6" fill="#ffffff"/>
+                <!-- Tiny Pink Nose & Smile -->
+                <ellipse cx="60" cy="76" rx="2.8" ry="2" fill="#ff74c6"/>
+                <path d="M55 80 Q57.5 83.5 60 80 Q62.5 83.5 65 80" fill="none" stroke="#1b1426" stroke-width="2.2" stroke-linecap="round"/>
+                <!-- Cute Purple Collar Ruffles -->
+                <path d="M36 96 Q48 106 60 98 Q72 106 84 96 L78 108 Q60 114 42 108 Z" fill="#a855f7" stroke="#1b1426" stroke-width="2.5" stroke-linejoin="round"/>
+                <circle cx="60" cy="102" r="4.5" fill="#ff74c6" stroke="#1b1426" stroke-width="2"/>
+              </svg>
+            </div>
+            <div class="speech-box">
+              <h1 id="home-heading">สวัสดีน้องโนเบลล์คนเก่ง! วันนี้อยากเล่นวิชาอะไรดีเอ่ย?</h1>
+              <p>เลือกวิชาที่ชอบแล้วมาเก็บดาวกับสติกเกอร์กันเถอะ! 💜🎀</p>
+            </div>
+            <button type="button" class="hero-nobel-btn" id="btn-hero-nobel" aria-label="น้องโนเบลล์คนเก่ง">
+              <img src="assets/nobel-cutout.png" alt="น้องโนเบลล์" class="hero-nobel-sticker">
+              <span class="sparkle-badge" aria-hidden="true">✨</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="subject-grid">
+          <button type="button" class="subject-card card-math" data-subject="math">
+            <span class="subject-emoji" aria-hidden="true">🔢</span>
+            <span class="subject-name">คณิตศาสตร์</span>
+            <span class="subject-desc">นับเลข • บวก ลบ • เปรียบเทียบ</span>
+          </button>
+
+          <button type="button" class="subject-card card-thai" data-subject="thai">
+            <span class="subject-emoji" aria-hidden="true">🇹🇭</span>
+            <span class="subject-name">ภาษาไทย</span>
+            <span class="subject-desc">ก–ฮ • ประสมคำ • สระน่ารู้</span>
+          </button>
+
+          <button type="button" class="subject-card card-english" data-subject="english">
+            <span class="subject-emoji" aria-hidden="true">🇬🇧</span>
+            <span class="subject-name">ภาษาอังกฤษ</span>
+            <span class="subject-desc">A–Z • คำศัพท์สัตว์ สี ผลไม้</span>
+          </button>
+
+          <button type="button" class="subject-card card-name" data-subject="name">
+            <span class="subject-emoji" aria-hidden="true">🎀</span>
+            <span class="subject-name">ฝึกชื่อน้องโนเบลล์</span>
+            <span class="subject-desc">ชื่อจริง • โรงเรียน • หัดเขียน</span>
+          </button>
+
+          <button type="button" class="subject-card card-brain" data-subject="brain">
+            <span class="subject-emoji" aria-hidden="true">🧠</span>
+            <span class="subject-name">ฝึกสมอง &amp; IQ</span>
+            <span class="subject-desc">รูปทรง • นาฬิกา • วันทั้ง 7 • อนุกรม</span>
+          </button>
+
+          <button type="button" class="subject-card card-science" data-subject="science">
+            <span class="subject-emoji" aria-hidden="true">🌍</span>
+            <span class="subject-name">วิทย์ &amp; โลกน่ารู้</span>
+            <span class="subject-desc">สัตว์ • อากาศ • สุขนิสัย • อาชีพ</span>
+          </button>
+        </div>
+
+        <!-- Cute Sticker Photo Gallery -->
+        <div class="photo-corner" aria-label="มุมรูปน่ารักของน้องโนเบลล์">
+          <div class="photo-corner-title">
+            <span aria-hidden="true">📸</span>
+            <span>มุมรูปน่ารักของน้องโนเบลล์</span>
+            <span aria-hidden="true">💜</span>
+          </div>
+          <div class="photo-strip">
+            <button type="button" class="polaroid-card tilt-left" data-caption="น้องโนเบลล์ชุดไทยน่ารักมากเลย!" data-speak="น้องโนเบลล์ชุดไทย น่ารักมากเลยจ้า">
+              <span class="photo-pin" aria-hidden="true">🎀</span>
+              <div class="polaroid-frame">
+                <img src="assets/nobel-thai.jpg" alt="น้องโนเบลล์ชุดไทย" loading="lazy">
+              </div>
+              <span class="polaroid-caption">น้องโนเบลล์คนเก่ง 🎀</span>
+            </button>
+
+            <button type="button" class="polaroid-card tilt-right" data-caption="รักคุณแม่ที่สุดเลย!" data-speak="น้องโนเบลล์รักคุณแม่ที่สุดเลยจ้า">
+              <span class="photo-pin" aria-hidden="true">💖</span>
+              <div class="polaroid-frame cutout-bg">
+                <img src="assets/nobel-mom.png" alt="น้องโนเบลล์กับคุณแม่" loading="lazy">
+              </div>
+              <span class="polaroid-caption">รักคุณแม่ที่สุด 💕</span>
+            </button>
+
+            <button type="button" class="polaroid-card tilt-left" data-caption="รักคุณพ่อที่สุดเลย!" data-speak="น้องโนเบลล์รักคุณพ่อที่สุดเลยจ้า">
+              <span class="photo-pin" aria-hidden="true">⭐</span>
+              <div class="polaroid-frame">
+                <img src="assets/nobel-dad.jpg" alt="น้องโนเบลล์กับคุณพ่อ" loading="lazy">
+              </div>
+              <span class="polaroid-caption">รักคุณพ่อที่สุด 💙</span>
+            </button>
+
+            <button type="button" class="polaroid-card tilt-right" data-caption="ยิ้มหวานสดใสทุกวัน!" data-speak="น้องโนเบลล์ยิ้มหวานสดใสทุกวันเลย">
+              <span class="photo-pin" aria-hidden="true">💜</span>
+              <div class="polaroid-frame cutout-bg">
+                <img src="assets/nobel-cutout.png" alt="น้องโนเบลล์กอดตุ๊กตา" loading="lazy">
+              </div>
+              <span class="polaroid-caption">ยิ้มหวานสดใส ✨</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 2: Mode Selection within Subject -->
+      <section id="screen-modes" class="screen" hidden aria-labelledby="modes-heading">
+        <div class="modes-header">
+          <span id="modes-icon" class="modes-icon" aria-hidden="true">🔢</span>
+          <h1 id="modes-heading">เลือกด่านที่อยากเล่น</h1>
+        </div>
+        <div id="modes-grid" class="modes-grid"></div>
+      </section>
+
+      <!-- Screen 3: Active Quiz Gameplay -->
+      <section id="screen-play" class="screen" hidden aria-live="polite">
+        <div class="play-status">
+          <div class="progress-dots" id="progress-dots" aria-label="ความคืบหน้า"></div>
+          <button type="button" id="btn-speak" class="speak-btn">
+            <span aria-hidden="true">🔊</span>
+            <span>ฟังเสียงอีกครั้ง</span>
+          </button>
+        </div>
+
+        <div class="question-card" id="question-card">
+          <p class="question-prompt" id="question-prompt">กำลังเตรียมคำถาม...</p>
+          <div class="question-visual" id="question-visual"></div>
+        </div>
+
+        <div class="feedback-bar" id="feedback-bar" aria-live="assertive">
+          <span id="feedback-mascot" aria-hidden="true">🎀</span>
+          <span id="feedback-text">เลือกคำตอบที่ถูกต้องเลยนะ!</span>
+        </div>
+
+        <div class="choices-grid" id="choices-grid"></div>
+      </section>
+
+      <!-- Screen 4: Name Spelling (Order Letters) -->
+      <section id="screen-spell" class="screen" hidden aria-live="polite">
+        <div class="play-status">
+          <div class="progress-dots" id="spell-progress-dots" aria-label="ความคืบหน้า"></div>
+          <div class="status-right-btns">
+            <button type="button" id="btn-spell-hint" class="pill-btn hint-toggle-btn">
+              <span aria-hidden="true">💡</span>
+              <span id="spell-hint-label">ซ่อนตัวช่วย</span>
+            </button>
+            <button type="button" id="btn-spell-speak" class="speak-btn">
+              <span aria-hidden="true">🔊</span>
+              <span>ฟังเสียงชื่อ</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="question-card spell-card">
+          <p class="spell-badge" id="spell-badge">ชื่อเล่นของหนู</p>
+          <p class="question-prompt" id="spell-prompt">กดเรียงตัวอักษรให้เป็นชื่อของหนูเลย!</p>
+          <p class="spell-reading" id="spell-reading">อ่านว่า: โน-เบลล์</p>
+          <div class="spell-slots" id="spell-slots"></div>
+        </div>
+
+        <div class="feedback-bar" id="spell-feedback-bar" aria-live="assertive">
+          <span id="spell-feedback-mascot" aria-hidden="true">🎀</span>
+          <span id="spell-feedback-text">แตะตัวอักษรทีละตัวตามลำดับนะคนเก่ง!</span>
+        </div>
+
+        <div class="spell-tiles" id="spell-tiles"></div>
+      </section>
+
+      <!-- Screen 5: Name Tracing Canvas -->
+      <section id="screen-trace" class="screen" hidden aria-labelledby="trace-heading">
+        <div class="trace-header">
+          <h1 id="trace-heading">✍️ หัดเขียนลากเส้นตามรอย</h1>
+          <div class="trace-cat-tabs" id="trace-cat-tabs" aria-label="เลือกหมวดคำหัดเขียน"></div>
+          <div class="trace-tabs" id="trace-tabs" role="tablist" aria-label="เลือกคำที่ต้องการหัดเขียน"></div>
+        </div>
+
+        <div class="trace-card">
+          <div class="trace-info-row">
+            <span class="trace-reading-pill" id="trace-reading">ชื่อเล่น: โน-เบลล์</span>
+            <button type="button" id="btn-trace-speak" class="speak-btn">
+              <span aria-hidden="true">🔊</span>
+              <span>ฟังเสียงอ่าน</span>
+            </button>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="trace-canvas" width="840" height="320" aria-label="กระดานลากเส้นตามรอยชื่อ"></canvas>
+          </div>
+
+          <div class="trace-toolbar">
+            <div class="pen-colors" id="pen-colors" aria-label="เลือกสีปากกา">
+              <button type="button" class="color-dot active" data-color="#7c3aed" style="background:#7c3aed" aria-label="สีม่วง"></button>
+              <button type="button" class="color-dot" data-color="#ec4899" style="background:#ec4899" aria-label="สีชมพู"></button>
+              <button type="button" class="color-dot" data-color="#2d223c" style="background:#2d223c" aria-label="สีดำคุโรมิ"></button>
+              <button type="button" class="color-dot" data-color="#0284c7" style="background:#0284c7" aria-label="สีฟ้า"></button>
+            </div>
+
+            <div class="trace-actions">
+              <button type="button" id="btn-trace-guide" class="pill-btn">
+                <span aria-hidden="true">👁️</span>
+                <span id="trace-guide-label">ซ่อนเส้นประ</span>
+              </button>
+              <button type="button" id="btn-trace-clear" class="pill-btn">
+                <span aria-hidden="true">🧹</span> ลบเขียนใหม่
+              </button>
+              <button type="button" id="btn-trace-done" class="big-action-btn primary trace-done-btn">
+                <span aria-hidden="true">⭐</span> เขียนเสร็จแล้ว!
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 6: Round Complete Celebration -->
+      <section id="screen-celebrate" class="screen" hidden aria-labelledby="celebrate-heading">
+        <div class="celebrate-card">
+          <div class="celebrate-photo-ring">
+            <img id="celebrate-photo" src="assets/nobel-thai.jpg" alt="น้องโนเบลล์คนเก่ง">
+            <span class="celebrate-crown" aria-hidden="true">👑</span>
+          </div>
+          <h1 id="celebrate-heading">เก่งมากๆ เลย น้องโนเบลล์!</h1>
+          <p id="celebrate-summary">หนูตอบถูกครบทุกข้อเลย!</p>
+
+          <div class="new-sticker-box" id="new-sticker-box">
+            <p class="sticker-label">🎉 ได้รับสติกเกอร์ใหม่!</p>
+            <div class="sticker-reveal" id="sticker-reveal">🦄</div>
+            <p class="sticker-name" id="sticker-name">ยูนิคอร์น</p>
+          </div>
+
+          <div class="celebrate-actions">
+            <button type="button" id="btn-play-again" class="big-action-btn primary">
+              <span aria-hidden="true">🔄</span> เล่นด่านนี้อีกครั้ง
+            </button>
+            <button type="button" id="btn-back-modes" class="big-action-btn secondary">
+              <span aria-hidden="true">🎯</span> เปลี่ยนด่านอื่น
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Confetti Container -->
+  <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
+
+  <!-- Native Modal Dialog: Sticker Book -->
+  <dialog id="sticker-dialog" class="sticker-dialog" closedby="any" aria-labelledby="sticker-dialog-title">
+    <div class="dialog-inner">
+      <div class="dialog-header">
+        <h1 id="sticker-dialog-title">⭐ สมุดสติกเกอร์ของน้องโนเบลล์</h1>
+        <form method="dialog">
+          <button type="submit" value="close" class="dialog-close-btn" aria-label="ปิดสมุดสติกเกอร์" autofocus>✕</button>
+        </form>
+      </div>
+      <p class="dialog-subtitle" id="sticker-progress-text">สะสมได้ 0 / 18 ดวง</p>
+      <div id="sticker-album-grid" class="sticker-album-grid"></div>
+      <div class="dialog-footer">
+        <button type="button" id="btn-reset-progress" class="reset-link-btn">เริ่มสะสมใหม่ (สำหรับผู้ปกครอง)</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="data.js"></script>
+  <script src="vocab-bank.js"></script>
+  <script src="extra-worlds.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
