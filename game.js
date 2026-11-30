@@ -148,37 +148,27 @@
     notes.forEach((n, i) => playTone(n, i * 0.11, 0.3, "triangle", 0.2));
   }
 
-  // Speech Engine (Auto-fallback to HTML5 <audio> TTS for Google TV / BrowseHere WebView!)
-  let activeTtsAudio = null;
-  let cachedVoices = [];
+  // Speech Engine: Use persistent HTML5 <audio> MP3 TTS as primary (works on Google TV / BrowseHere / All devices!)
+  // Automatically falls back to browser speechSynthesis if offline.
+  const ttsPlayer = document.createElement("audio");
+  ttsPlayer.setAttribute("referrerpolicy", "no-referrer");
+  ttsPlayer.preload = "auto";
+  document.body.appendChild(ttsPlayer);
 
-  if ("speechSynthesis" in window) {
-    const refreshVoices = () => {
-      try {
-        cachedVoices = window.speechSynthesis.getVoices() || [];
-      } catch {
-        cachedVoices = [];
-      }
-    };
-    refreshVoices();
-    if (typeof window.speechSynthesis.onvoiceschanged !== "undefined") {
-      window.speechSynthesis.onvoiceschanged = refreshVoices;
-    }
-  }
-
-  function shouldUseAudioTts(lang) {
-    const ua = navigator.userAgent || "";
-    const isTvOrWebView = /Android.*(wv|TV|BRAVIA|AFT|BrowseHere|MiTV|SmartTV)/i.test(ua);
-    if (isTvOrWebView) return true;
-    if (!("speechSynthesis" in window)) return true;
-    const voices = cachedVoices.length ? cachedVoices : window.speechSynthesis.getVoices();
-    if (!voices || voices.length === 0) return true;
-    const langPrefix = lang.toLowerCase().slice(0, 2);
-    const hasLangVoice = voices.some((v) => (v.lang || "").toLowerCase().startsWith(langPrefix));
-    return !hasLangVoice;
-  }
+  let ttsFallbackTimer = null;
 
   function stopAllSpeech() {
+    if (ttsFallbackTimer) {
+      clearTimeout(ttsFallbackTimer);
+      ttsFallbackTimer = null;
+    }
+    try {
+      ttsPlayer.pause();
+      ttsPlayer.onended = null;
+      ttsPlayer.onerror = null;
+    } catch {
+      // ignore
+    }
     if ("speechSynthesis" in window) {
       try {
         window.speechSynthesis.cancel();
@@ -186,62 +176,83 @@
         // ignore
       }
     }
-    if (activeTtsAudio) {
-      try {
-        activeTtsAudio.pause();
-        activeTtsAudio.onended = null;
-        activeTtsAudio.onerror = null;
-      } catch {
-        // ignore
-      }
-      activeTtsAudio = null;
+  }
+
+  function speakNativeFallback(text, lang, rate, onFinish) {
+    if (!("speechSynthesis" in window)) {
+      if (onFinish) onFinish();
+      return;
+    }
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = lang;
+      utter.rate = rate;
+      utter.pitch = 1.08;
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        if (onFinish) onFinish();
+      };
+      const t = setTimeout(finish, Math.max(2000, text.length * 160));
+      utter.onend = () => {
+        clearTimeout(t);
+        finish();
+      };
+      utter.onerror = () => {
+        clearTimeout(t);
+        finish();
+      };
+      window.speechSynthesis.speak(utter);
+    } catch {
+      if (onFinish) onFinish();
     }
   }
 
-  function playAudioTts(text, lang = "th-TH", onFinish = null) {
+  function playAudioTts(text, lang = "th-TH", rate = 0.9, onFinish = null) {
     const tl = lang.toLowerCase().startsWith("en") ? "en" : "th";
     const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&q=${encodeURIComponent(text)}`;
-    const audio = new Audio();
-    audio.referrerPolicy = "no-referrer";
-    audio.src = url;
-    activeTtsAudio = audio;
 
     let finished = false;
     const finish = () => {
       if (finished) return;
       finished = true;
+      if (ttsFallbackTimer) {
+        clearTimeout(ttsFallbackTimer);
+        ttsFallbackTimer = null;
+      }
       if (onFinish) onFinish();
     };
 
-    const fallbackTimer = setTimeout(finish, Math.max(2500, text.length * 165));
-    audio.onended = () => {
-      clearTimeout(fallbackTimer);
-      finish();
+    ttsFallbackTimer = setTimeout(finish, Math.max(2600, text.length * 170));
+
+    ttsPlayer.onended = finish;
+    ttsPlayer.onerror = () => {
+      if (ttsFallbackTimer) {
+        clearTimeout(ttsFallbackTimer);
+        ttsFallbackTimer = null;
+      }
+      speakNativeFallback(text, lang, rate, finish);
     };
-    audio.onerror = () => {
-      clearTimeout(fallbackTimer);
-      finish();
-    };
-    audio.play().catch(() => {
-      clearTimeout(fallbackTimer);
-      finish();
-    });
+
+    ttsPlayer.src = url;
+    const playPromise = ttsPlayer.play();
+    if (playPromise && typeof playPromise.catch === "function") {
+      playPromise.catch(() => {
+        if (ttsFallbackTimer) {
+          clearTimeout(ttsFallbackTimer);
+          ttsFallbackTimer = null;
+        }
+        speakNativeFallback(text, lang, rate, finish);
+      });
+    }
   }
 
   function speak(text, lang = "th-TH", rate = 0.9) {
     if (!state.soundEnabled || !text) return;
     stopAllSpeech();
-
-    if (shouldUseAudioTts(lang)) {
-      playAudioTts(text, lang);
-      return;
-    }
-
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = lang;
-    utter.rate = rate;
-    utter.pitch = 1.08;
-    window.speechSynthesis.speak(utter);
+    playAudioTts(text, lang, rate);
   }
 
   // Wait until speech finishes (with safe fallback) so praise is never cut off!
@@ -260,51 +271,16 @@
       }
 
       stopAllSpeech();
-
-      if (shouldUseAudioTts(lang)) {
-        playAudioTts(text, lang, done);
-        return;
-      }
-
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = lang;
-      utter.rate = rate;
-      utter.pitch = 1.08;
-
-      const fallbackMs = Math.max(2200, text.length * 160);
-      const timer = setTimeout(done, fallbackMs);
-
-      utter.onend = () => {
-        clearTimeout(timer);
-        done();
-      };
-      utter.onerror = () => {
-        clearTimeout(timer);
-        done();
-      };
-
-      window.speechSynthesis.speak(utter);
+      playAudioTts(text, lang, rate, done);
     });
   }
 
   function speakSequence(items) {
     if (!state.soundEnabled || !items || items.length === 0) return;
     stopAllSpeech();
-
     const firstLang = items[0].lang || "th-TH";
-    if (shouldUseAudioTts(firstLang)) {
-      const combined = items.map((i) => i.text).join(" ");
-      playAudioTts(combined, firstLang);
-      return;
-    }
-
-    items.forEach(({ text, lang = "th-TH", rate = 0.9 }) => {
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = lang;
-      utter.rate = rate;
-      utter.pitch = 1.08;
-      window.speechSynthesis.speak(utter);
-    });
+    const combined = items.map((i) => i.text).join(" ");
+    playAudioTts(combined, firstLang, items[0].rate || 0.9);
   }
 
   // Persistence
@@ -1225,6 +1201,9 @@
     elSoundIcon.textContent = state.soundEnabled ? "🔊" : "🔇";
     if (!state.soundEnabled) {
       stopAllSpeech();
+    } else {
+      playCorrectSfx();
+      speak("เปิดเสียงแล้วจ้า น้องโนเบลล์", "th-TH");
     }
   });
 
