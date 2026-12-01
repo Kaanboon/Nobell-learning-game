@@ -41,7 +41,11 @@
     play: document.getElementById("screen-play"),
     spell: document.getElementById("screen-spell"),
     trace: document.getElementById("screen-trace"),
-    celebrate: document.getElementById("screen-celebrate")
+    celebrate: document.getElementById("screen-celebrate"),
+    gacha: document.getElementById("screen-gacha"),
+    pet: document.getElementById("screen-pet"),
+    memory: document.getElementById("screen-memory"),
+    balloon: document.getElementById("screen-balloon")
   };
 
   const elBtnHome = document.getElementById("btn-home");
@@ -55,6 +59,8 @@
   const elModesGrid = document.getElementById("modes-grid");
 
   const elProgressDots = document.getElementById("progress-dots");
+  const elComboPill = document.getElementById("combo-pill");
+  const elComboNum = document.getElementById("combo-num");
   const elBtnSpeak = document.getElementById("btn-speak");
   const elQuestionPrompt = document.getElementById("question-prompt");
   const elQuestionVisual = document.getElementById("question-visual");
@@ -1029,6 +1035,18 @@
     speakSequence(q.speech);
   }
 
+  let comboStreak = 0;
+
+  function updateComboUI() {
+    if (!elComboPill || !elComboNum) return;
+    if (comboStreak >= 2) {
+      elComboPill.hidden = false;
+      elComboNum.textContent = String(comboStreak);
+    } else {
+      elComboPill.hidden = true;
+    }
+  }
+
   function handleChoice(btn, selectedValue, q) {
     if (state.locked) return;
 
@@ -1040,12 +1058,24 @@
       });
       btn.classList.add("correct");
       state.stars += 1;
+      comboStreak += 1;
+      updateComboUI();
       updateStarDisplay();
       saveProgress();
+      if (window.FUN_EXTRAS && window.FUN_EXTRAS.onCorrectAnswer) {
+        window.FUN_EXTRAS.onCorrectAnswer();
+      }
 
-      const praise = pickRandom(DATA.praiseThai);
-      setFeedback("is-correct", "🥳", praise);
+      const praise =
+        comboStreak >= 3
+          ? `ว้าว! ถูกติดกัน ${comboStreak} ข้อแล้ว เก่งสุดยอด!`
+          : pickRandom(DATA.praiseThai);
+      setFeedback("is-correct", comboStreak >= 3 ? "🔥" : "🥳", praise);
       playCorrectSfx();
+      if (comboStreak >= 3) {
+        const r = btn.getBoundingClientRect();
+        burstSparklesAt(r.left + r.width / 2, r.top + r.height / 2);
+      }
 
       // Wait for praise speech to completely finish before advancing to the next question!
       speakAndWait(praise, "th-TH", 0.92, 450).then(() => {
@@ -1058,6 +1088,8 @@
         }
       });
     } else {
+      comboStreak = 0;
+      updateComboUI();
       btn.classList.add("wrong");
       btn.disabled = true;
       const enc = pickRandom(DATA.encourageThai);
@@ -1112,6 +1144,9 @@
     spawnConfetti();
     if (elCelebratePhoto) {
       elCelebratePhoto.src = pickRandom(celebratePhotos);
+    }
+    if (window.FUN_EXTRAS && window.FUN_EXTRAS.onRoundFinished) {
+      window.FUN_EXTRAS.onRoundFinished();
     }
 
     const lockedStickers = DATA.stickers.filter((s) => !state.stickers.includes(s.id));
@@ -1697,6 +1732,36 @@
       speak(text, "th-TH");
     });
   });
+
+  // Expose shared bridge for fun-extras.js (Gacha, Pet Room, Mini-Games, Daily Quests)
+  window.NOBEL_GAME = {
+    state,
+    screens,
+    showScreen,
+    addStars(n) {
+      state.stars += n;
+      updateStarDisplay();
+      saveProgress();
+    },
+    spendStars(cost) {
+      if (state.stars < cost) return false;
+      state.stars -= cost;
+      updateStarDisplay();
+      saveProgress();
+      return true;
+    },
+    speak,
+    speakAndWait,
+    stopAllSpeech,
+    playCorrectSfx,
+    playWrongSfx,
+    playFanfareSfx,
+    spawnConfetti,
+    burstSparklesAt,
+    finishRound,
+    shuffle,
+    pickRandom
+  };
 
   // Init
   loadProgress();

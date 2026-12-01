@@ -32,10 +32,16 @@
       </div>
 
       <div class="top-actions">
+        <button type="button" id="btn-quests" class="pill-btn quest-btn" aria-label="ภารกิจประจำวันและกล่องสมบัติ">
+          <span aria-hidden="true">🎁</span>
+          <span class="hide-sm">ภารกิจ</span>
+          <span id="quest-badge" class="notif-dot" hidden>!</span>
+        </button>
+
         <button type="button" id="btn-stickers" class="pill-btn sticker-btn" aria-label="เปิดสมุดสติกเกอร์">
           <span aria-hidden="true">⭐</span>
           <span id="star-count">0</span>
-          <span class="hide-sm">สมุดสติกเกอร์</span>
+          <span class="hide-sm">สติกเกอร์</span>
         </button>
 
         <button type="button" id="btn-sound" class="pill-btn sound-btn" aria-label="เปิดหรือปิดเสียง">
@@ -87,8 +93,29 @@
             <button type="button" class="hero-nobel-btn" id="btn-hero-nobel" aria-label="น้องโนเบลล์คนเก่ง">
               <img src="assets/nobel-cutout.png" alt="น้องโนเบลล์" class="hero-nobel-sticker">
               <span class="sparkle-badge" aria-hidden="true">✨</span>
+              <span class="equipped-acc-badge" id="hero-equipped-acc" aria-hidden="true"></span>
             </button>
           </div>
+        </div>
+
+        <!-- Exciting Fun Zone Bar (Gacha, Pet Room, Mini-Games) -->
+        <div class="fun-zone-bar" aria-label="โซนความสนุกพิเศษ">
+          <button type="button" id="btn-open-gacha" class="fun-pill fun-gacha">
+            <span class="fun-pill-icon" aria-hidden="true">🎰</span>
+            <span>ตู้สุ่มกาชาปอง</span>
+          </button>
+          <button type="button" id="btn-open-pet" class="fun-pill fun-pet">
+            <span class="fun-pill-icon" id="home-pet-icon" aria-hidden="true">🐱</span>
+            <span>ห้องสัตว์เลี้ยง <small id="home-pet-lv">Lv.1</small></span>
+          </button>
+          <button type="button" id="btn-open-memory" class="fun-pill fun-memory">
+            <span class="fun-pill-icon" aria-hidden="true">🃏</span>
+            <span>เปิดการ์ดจับคู่</span>
+          </button>
+          <button type="button" id="btn-open-balloon" class="fun-pill fun-balloon">
+            <span class="fun-pill-icon" aria-hidden="true">🎈</span>
+            <span>จิ้มลูกโป่ง</span>
+          </button>
         </div>
 
         <div class="subject-grid">
@@ -185,6 +212,7 @@
       <section id="screen-play" class="screen" hidden aria-live="polite">
         <div class="play-status">
           <div class="progress-dots" id="progress-dots" aria-label="ความคืบหน้า"></div>
+          <div class="combo-pill" id="combo-pill" hidden>🔥 คอมโบ x<span id="combo-num">2</span>!</div>
           <button type="button" id="btn-speak" class="speak-btn">
             <span aria-hidden="true">🔊</span>
             <span>ฟังเสียงอีกครั้ง</span>
@@ -306,8 +334,132 @@
           </div>
         </div>
       </section>
+      <!-- Screen 7: Gacha Surprise Machine -->
+      <section id="screen-gacha" class="screen" hidden aria-labelledby="gacha-heading">
+        <div class="fun-card gacha-card">
+          <h1 id="gacha-heading">🎰 ตู้สุ่มไข่กาชาปองของน้องโนเบลล์</h1>
+          <p class="fun-sub">ใช้ 5 ⭐ หมุนลุ้นรับของแต่งตัวสุดน่ารัก!</p>
+
+          <div class="gacha-machine" id="gacha-machine">
+            <div class="gacha-dome">
+              <span class="capsule c1">🥚</span>
+              <span class="capsule c2">🔮</span>
+              <span class="capsule c3">🎀</span>
+              <span class="capsule c4">⭐</span>
+              <span class="capsule c5">💎</span>
+            </div>
+            <div class="gacha-base">
+              <div class="gacha-slot" id="gacha-slot">🎁</div>
+            </div>
+          </div>
+
+          <div class="gacha-result-box" id="gacha-result-box" hidden>
+            <div class="gacha-prize-emoji" id="gacha-prize-emoji">👑</div>
+            <p class="gacha-prize-name" id="gacha-prize-name">มงกุฎเจ้าหญิง</p>
+            <p class="gacha-prize-note" id="gacha-prize-note">ได้รับของขวัญใหม่!</p>
+          </div>
+
+          <button type="button" id="btn-spin-gacha" class="big-action-btn primary gacha-spin-btn">
+            <span aria-hidden="true">🎰</span> หมุนไข่กาชาปอง (ใช้ 5 ⭐)
+          </button>
+
+          <div class="wardrobe-section">
+            <h2>🎀 ตู้ของแต่งตัวที่สะสมได้ (แตะเพื่อใส่ให้มาสคอตและสัตว์เลี้ยง!)</h2>
+            <div id="wardrobe-grid" class="wardrobe-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 8: Virtual Pet Room -->
+      <section id="screen-pet" class="screen" hidden aria-labelledby="pet-heading">
+        <div class="fun-card pet-card">
+          <h1 id="pet-heading">🐾 ห้องเลี้ยงสัตว์เลี้ยงคู่ใจ</h1>
+
+          <div class="pet-selector" id="pet-selector" aria-label="เลือกสัตว์เลี้ยง"></div>
+
+          <div class="pet-stage">
+            <div class="pet-avatar-wrap" id="pet-avatar-wrap">
+              <span class="pet-acc-overlay" id="pet-acc-overlay" aria-hidden="true"></span>
+              <span class="pet-emoji" id="pet-emoji">🐱</span>
+            </div>
+            <div class="pet-info">
+              <h2 id="pet-name">น้องเหมียว <span class="pet-lv-tag" id="pet-lv-tag">Lv.1</span></h2>
+              <div class="exp-bar-wrap" aria-label="หลอดพลังความสุข">
+                <div class="exp-bar-fill" id="pet-exp-fill" style="width:0%"></div>
+              </div>
+              <p class="pet-mood" id="pet-mood">หิวจังเลย ป้อนขนมหน่อยนะเมี้ยว~</p>
+            </div>
+          </div>
+
+          <div class="pet-food-row" id="pet-food-row">
+            <button type="button" class="food-btn" data-cost="1" data-exp="25" data-food="นมสด" data-emoji="🥛">
+              <span class="food-emoji" aria-hidden="true">🥛</span>
+              <span class="food-name">นมสด</span>
+              <span class="food-cost">1 ⭐</span>
+            </button>
+            <button type="button" class="food-btn" data-cost="2" data-exp="55" data-food="สตรอว์เบอร์รี" data-emoji="🍓">
+              <span class="food-emoji" aria-hidden="true">🍓</span>
+              <span class="food-name">สตรอว์เบอร์รี</span>
+              <span class="food-cost">2 ⭐</span>
+            </button>
+            <button type="button" class="food-btn" data-cost="3" data-exp="90" data-food="เค้กวันเกิด" data-emoji="🎂">
+              <span class="food-emoji" aria-hidden="true">🎂</span>
+              <span class="food-name">เค้กวันเกิด</span>
+              <span class="food-cost">3 ⭐</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 9: Memory Match Mini-Game -->
+      <section id="screen-memory" class="screen" hidden aria-labelledby="memory-heading">
+        <div class="fun-card memory-card-wrap">
+          <div class="mini-header">
+            <h1 id="memory-heading">🃏 เกมเปิดการ์ดจับคู่</h1>
+            <div class="mini-stats">
+              <span>จับคู่ได้: <strong id="memory-pairs">0 / 6</strong></span>
+              <button type="button" id="btn-memory-restart" class="pill-btn">🔄 สลับใหม่</button>
+            </div>
+          </div>
+          <div id="memory-grid" class="memory-grid"></div>
+        </div>
+      </section>
+
+      <!-- Screen 10: Balloon Pop Mini-Game -->
+      <section id="screen-balloon" class="screen" hidden aria-labelledby="balloon-heading">
+        <div class="fun-card balloon-card-wrap">
+          <div class="play-status">
+            <div class="progress-dots" id="balloon-progress-dots"></div>
+            <button type="button" id="btn-balloon-speak" class="speak-btn">
+              <span aria-hidden="true">🔊</span> ฟังคำถาม
+            </button>
+          </div>
+          <h1 id="balloon-heading" class="balloon-prompt">จิ้มลูกโป่งที่ถูกต้องเลย!</h1>
+          <div id="balloon-field" class="balloon-field"></div>
+        </div>
+      </section>
     </main>
   </div>
+
+  <!-- Native Modal Dialog: Daily Quests & Treasure Chest -->
+  <dialog id="quest-dialog" class="sticker-dialog" closedby="any" aria-labelledby="quest-dialog-title">
+    <div class="dialog-inner">
+      <div class="dialog-header">
+        <h1 id="quest-dialog-title">🎁 ภารกิจประจำวันของน้องโนเบลล์</h1>
+        <form method="dialog">
+          <button type="submit" value="close" class="dialog-close-btn" aria-label="ปิดหน้าต่างภารกิจ" autofocus>✕</button>
+        </form>
+      </div>
+      <p class="dialog-subtitle">ทำภารกิจครบทั้ง 3 อย่าง เพื่อเปิดกล่องสมบัติลับรับ +10 ⭐!</p>
+      <div id="quest-list" class="quest-list"></div>
+      <div class="treasure-box-wrap" id="treasure-box-wrap">
+        <div class="treasure-icon" id="treasure-icon" aria-hidden="true">🎁</div>
+        <button type="button" id="btn-open-treasure" class="big-action-btn primary" disabled>
+          🔒 ทำภารกิจให้ครบ 3 อย่างเพื่อเปิดกล่องสมบัติ
+        </button>
+      </div>
+    </div>
+  </dialog>
 
   <!-- Confetti Container -->
   <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
@@ -329,9 +481,10 @@
     </div>
   </dialog>
 
-  <script src="data.js?v=4"></script>
-  <script src="vocab-bank.js?v=4"></script>
-  <script src="extra-worlds.js?v=4"></script>
-  <script src="game.js?v=4"></script>
+  <script src="data.js?v=5"></script>
+  <script src="vocab-bank.js?v=5"></script>
+  <script src="extra-worlds.js?v=5"></script>
+  <script src="game.js?v=5"></script>
+  <script src="fun-extras.js?v=5"></script>
 </body>
 </html>
